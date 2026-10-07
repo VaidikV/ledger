@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ledger — your money, sorted on its own</title>
+  <meta name="description" content="Ledger syncs your banks and cards, sorts every transaction, and only asks when it's unsure. Built for people who split everything. Join the waitlist.">
+  <meta property="og:title" content="Ledger — your money, sorted on its own">
+  <meta property="og:description" content="Bank sync, smart categories, Zelle splits that net out, subscriptions that notice. Join the waitlist.">
+  <meta property="og:image" content="https://vaidikv.github.io/ledger/img/overview.jpg">
+  <meta name="theme-color" content="#F2F2EF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0C0E11" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="img/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#F2F2EF; --surface:#fff; --ink:#0D0F12; --muted:#585C63; --line:#D7D8D3; --accent:#2336D8; --fill:rgba(35,54,216,.07);
+            --sans:"Schibsted Grotesk",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace; --m:20px; color-scheme: light; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#0C0E11; --surface:#14171B; --ink:#ECECE8; --muted:#9CA0A8; --line:#262A30; --accent:#8C98FF; --fill:rgba(140,152,255,.10); color-scheme: dark; } }
+    * { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 var(--m); }
+    header { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -.01em; }
+    .brand i { width: 11px; height: 11px; background: var(--accent); display: block; }
+    .label { font: 500 12px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 0 16px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; height: 52px; padding: 0 22px; background: var(--ink); color: var(--bg);
+           border: 1px solid var(--ink); font: 500 16px var(--sans); text-decoration: none; cursor: pointer; }
+    .btn.small { height: 40px; padding: 0 14px; font-size: 14px; }
+    .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+    h1 { font-weight: 500; font-size: clamp(44px, 11vw, 88px); line-height: 1; letter-spacing: -.045em; margin: 0; text-wrap: balance; }
+    h1 em { font-style: normal; color: var(--accent); }
+    h2 { font-weight: 500; font-size: clamp(30px, 6vw, 44px); line-height: 1.08; letter-spacing: -.035em; margin: 0; text-wrap: balance; }
+    p.lede { font-size: clamp(18px, 2.4vw, 21px); color: var(--muted); margin: 22px 0 0; max-width: 34em; }
+    section { padding: 64px 0; border-top: 1px solid var(--line); }
+    .hero { padding: 40px 0 0; border: 0; display: grid; gap: 40px; }
+    .cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 30px; align-items: center; }
+    .note { font: 400 13px/1.5 var(--mono); color: var(--muted); }
+    .phones { position: relative; height: 470px; margin: 10px 0 0; }
+    .phone { position: absolute; width: 200px; border-radius: 34px; padding: 8px; background: #0D0F12; box-shadow: 0 24px 60px rgba(13,15,18,.18); }
+    .phone img { display: block; width: 100%; border-radius: 27px; }
+    .phones .a { left: 50%; margin-left: -186px; top: 50px; transform: rotate(-5deg); }
+    .phones .b { left: 50%; margin-left: -22px; top: 14px; transform: rotate(3deg); }
+    .feat { display: grid; gap: 32px; align-items: center; }
+    .feat .phone { position: static; width: 240px; margin: 0 auto; }
+    .feat ul { list-style: none; padding: 0; margin: 22px 0 0; border-top: 1px solid var(--line); }
+    .feat li { padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 17px; }
+    .feat li b { font-weight: 500; }
+    .grid3 { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 28px; }
+    .grid3 div { background: var(--bg); padding: 22px 20px; }
+    .grid3 h3 { margin: 0 0 6px; font-weight: 500; font-size: 19px; letter-spacing: -.015em; }
+    .grid3 p { margin: 0; color: var(--muted); font-size: 15px; }
+    .schem { display: flex; flex-wrap: wrap; align-items: center; row-gap: 8px; margin-top: 26px; }
+    .node { font: 500 13px/1 var(--mono); padding: 9px 10px; border: 1px solid var(--line); color: var(--muted); }
+    .node.me { border-color: var(--accent); background: var(--fill); color: var(--accent); }
+    .wire { width: 22px; height: 1px; background: var(--ink); }
+    .join { text-align: left; }
+    .join .card { background: var(--surface); border: 1px solid var(--line); padding: 28px; margin-top: 28px; }
+    footer { padding: 36px 0 56px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    @media (min-width: 900px) {
+      :root { --m: 48px; }
+      .hero { grid-template-columns: 1.05fr 1fr; align-items: center; padding-top: 72px; }
+      .phones { height: 620px; margin: 0; }
+      .phones .phone { width: 250px; border-radius: 40px; padding: 9px; }
+      .phones .phone img { border-radius: 32px; }
+      .phones .a { margin-left: -240px; top: 70px; }
+      .phones .b { margin-left: -10px; top: 20px; }
+      .feat .phone { width: 270px; }
+      .feat { grid-template-columns: 1fr 1fr; gap: 56px; }
+      .feat.flip .text { order: 2; }
+      .grid3 { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="brand"><i></i>Ledger</span>
+      <a class="btn small" href="#join" data-join>Join the waitlist</a>
+    </header>
+
+    <div class="hero">
+      <div>
+        <p class="label">§ Coming to iPhone</p>
+        <h1>Your money, <em>sorted on its own.</em></h1>
+        <p class="lede">Ledger syncs your banks and cards, sorts every transaction, and only asks you about the confusing ones. No spreadsheets. No monthly statement ritual.</p>
+        <div class="cta"><a class="btn" href="#join" data-join>Join the waitlist</a><span class="note">Free to join · no spam</span></div>
+      </div>
+      <div class="phones" aria-hidden="true">
+        <div class="phone a"><img src="img/review.jpg" alt=""></div>
+        <div class="phone b"><img src="img/overview.jpg" alt=""></div>
+      </div>
+    </div>
+
+    <section>
+      <p class="label">§ 01 — How it works</p>
+      <h2>Banks in. Categories out. You only step in when it matters.</h2>
+      <div class="schem"><span class="node">Your banks &amp; cards</span><span class="wire"></span><span class="node">Bank sync</span><span class="wire"></span><span class="node me">Ledger</span><span class="wire"></span><span class="node">Your phone</span></div>
+      <div class="grid3">
+        <div><h3>Syncs on its own</h3><p>Bank of America, Amex, Apple Card and more, refreshed every few hours.</p></div>
+        <div><h3>Sorts what it knows</h3><p>Your rules plus hundreds of known merchants handle most transactions automatically.</p></div>
+        <div><h3>Asks when unsure</h3><p>AI picks a category and says how sure it is. Below 90%, it's a one-tap suggestion.</p></div>
+      </div>
+    </section>
+
+    <section class="feat">
+      <div class="text">
+        <p class="label">§ 02 — Built for people who split everything</p>
+        <h2>Zelle, finally makes sense.</h2>
+        <ul>
+          <li><b>A friend pays you back</b> → your dinner drops to your share</li>
+          <li><b>You pay a friend</b> → it asks what it was for</li>
+          <li><b>You sell your old bed frame</b> → that's income, not a refund</li>
+          <li><b>Notes like "pizza night"</b> → become suggestions</li>
+        </ul>
+      </div>
+      <div class="phone"><img src="img/review.jpg" alt="Ledger asking what a Zelle payment was for, with an AI suggestion"></div>
+    </section>
+
+    <section class="feat flip">
+      <div class="text">
+        <p class="label">§ 03 — Answers, not spreadsheets</p>
+        <h2>Where it went, at a glance.</h2>
+        <ul>
+          <li><b>Your paycheck, split</b> into fixed, flexible and saved</li>
+          <li><b>Spending pace</b> against last month</li>
+          <li><b>A daily heatmap</b> of where the money went</li>
+          <li><b>Subscriptions that notice</b> when you cancel or restart</li>
+          <li><b>A rent check</b> so the big one never slips</li>
+        </ul>
+      </div>
+      <div class="phone"><img src="img/insights.jpg" alt="Ledger subscription tracking with active and ended services"></div>
+    </section>
+
+    <section>
+      <p class="label">§ 04 — Private by design</p>
+      <h2>The AI never sees who you are.</h2>
+      <p class="lede">When Ledger asks AI for help, it sends a merchant name and an amount. Nothing else: no account numbers, no balances, no name.</p>
+    </section>
+
+    <section class="join" id="join">
+      <p class="label">§ 05 — Early access</p>
+      <h2>Want Ledger on your phone?</h2>
+      <p class="lede">Join the waitlist and you'll be first to try it on TestFlight. Tell me what you'd want it to do, and you'll help shape it.</p>
+      <div class="card">
+        <a class="btn" id="join-btn" href="#join" data-join>Join the waitlist</a>
+        <p class="note" style="margin:14px 0 0">Takes 10 seconds. Your email is only used to tell you when Ledger is ready.</p>
+      </div>
+    </section>
+
+    <footer>
+      <span class="brand"><i></i>Ledger</span>
+      <span class="note">Made by Vaidik Vadhavana · Screens show sample data</span>
+    </footer>
+  </div>
+
+  <script>
+    // Waitlist form (Tally). Set the form ID once the form exists, e.g. "w7XqKe" from tally.so/r/w7XqKe
+    const TALLY_FORM_ID = "";
+    document.querySelectorAll("[data-join]").forEach((a) => {
+      if (TALLY_FORM_ID) {
+        a.href = `https://tally.so/r/${TALLY_FORM_ID}`;
+        a.setAttribute("data-tally-open", TALLY_FORM_ID);
+        a.setAttribute("data-tally-layout", "modal");
+        a.setAttribute("data-tally-emoji-text", "👋");
+        a.setAttribute("data-tally-emoji-animation", "wave");
+      }
+    });
+    if (TALLY_FORM_ID) { const s = document.createElement("script"); s.src = "https://tally.so/widgets/embed.js"; s.async = true; document.body.appendChild(s); }
+  </script>
+</body>
+</html>
