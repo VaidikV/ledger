@@ -15,9 +15,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    :root { --bg:#F2F2EF; --surface:#fff; --ink:#0D0F12; --muted:#585C63; --line:#D7D8D3; --accent:#2336D8; --fill:rgba(35,54,216,.07);
+    :root { --bg:#F2F2EF; --surface:#fff; --ink:#0D0F12; --muted:#585C63; --line:#D7D8D3; --accent:#2336D8; --fill:rgba(35,54,216,.07); --bad:#B3261E;
             --sans:"Schibsted Grotesk",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace; --m:20px; color-scheme: light; }
-    @media (prefers-color-scheme: dark) { :root { --bg:#0C0E11; --surface:#14171B; --ink:#ECECE8; --muted:#9CA0A8; --line:#262A30; --accent:#8C98FF; --fill:rgba(140,152,255,.10); color-scheme: dark; } }
+    @media (prefers-color-scheme: dark) { :root { --bg:#0C0E11; --surface:#14171B; --ink:#ECECE8; --muted:#9CA0A8; --line:#262A30; --accent:#8C98FF; --fill:rgba(140,152,255,.10); --bad:#FF9A91; color-scheme: dark; } }
     * { box-sizing: border-box; }
     html, body { overflow-x: clip; margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
     a { color: inherit; }
@@ -58,6 +58,22 @@
     .wire { width: 22px; height: 1px; background: var(--ink); }
     .join { text-align: left; }
     .join .card { background: var(--surface); border: 1px solid var(--line); padding: 28px; margin-top: 28px; }
+    .join form { display: grid; gap: 18px; max-width: 520px; }
+    .join label { display: block; font-weight: 500; margin: 0 0 8px; }
+    .join label span { color: var(--muted); font-weight: 400; }
+    .join input[type=email], .join textarea { display: block; width: 100%; padding: 13px 14px; background: var(--bg); color: var(--ink); border: 1px solid var(--muted); border-radius: 0; font: 400 17px/1.45 var(--sans); }
+    .join input[type=email] { height: 52px; }
+    .join textarea { min-height: 92px; resize: vertical; }
+    .join .btn { justify-self: start; }
+    .join .btn:disabled { opacity: .6; cursor: default; }
+    .join .note { margin: 0; }
+    .join .note.bad { color: var(--bad); }
+    .join #email-error:not(:empty) { margin-top: 8px; }
+    .join input[aria-invalid=true] { border-color: var(--bad); }
+    .join .done { margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -.015em; }
+    .join .pot { position: absolute; left: -9999px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .join .done:focus { outline: none; }
     footer { padding: 36px 0 56px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
     @media (min-width: 900px) {
       :root { --m: 48px; }
@@ -145,8 +161,20 @@
       <h2>Want Ledger on your phone?</h2>
       <p class="lede">Join the waitlist and you'll be first to try it on TestFlight. Tell me what you'd want it to do, and you'll help shape it.</p>
       <div class="card">
-        <a class="btn" id="join-btn" href="#join" data-join>Join the waitlist</a>
-        <p class="note" style="margin:14px 0 0">Takes 10 seconds. Your email is only used to tell you when Ledger is ready.</p>
+        <form id="waitlist" novalidate>
+          <div>
+            <label for="email">Your email</label>
+            <input id="email" type="email" name="email" autocomplete="email" inputmode="email" required maxlength="254" aria-describedby="email-error status">
+            <p class="note bad" id="email-error" role="alert"></p>
+          </div>
+          <div>
+            <label for="wish">What should it do? <span>(optional)</span></label>
+            <textarea id="wish" name="note" rows="3" maxlength="500"></textarea>
+          </div>
+          <input class="pot" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="btn" type="submit">Join the waitlist</button>
+          <p class="note" id="status" role="status">Your email is only used to tell you when Ledger is ready.</p>
+        </form>
       </div>
     </section>
 
@@ -157,18 +185,72 @@
   </div>
 
   <script>
-    // Waitlist form (Tally). Set the form ID once the form exists, e.g. "w7XqKe" from tally.so/r/w7XqKe
-    const TALLY_FORM_ID = "";
-    document.querySelectorAll("[data-join]").forEach((a) => {
-      if (TALLY_FORM_ID) {
-        a.href = `https://tally.so/r/${TALLY_FORM_ID}`;
-        a.setAttribute("data-tally-open", TALLY_FORM_ID);
-        a.setAttribute("data-tally-layout", "modal");
-        a.setAttribute("data-tally-emoji-text", "👋");
-        a.setAttribute("data-tally-emoji-animation", "wave");
+    (() => {
+    // The waitlist is kept by vaidikv.me (app/api/waitlist in the portfolio repo). Use www: the bare domain redirects, which browsers refuse here.
+    const API = "https://www.vaidikv.me/api/waitlist";
+    const loaded = Date.now();
+    const form = document.getElementById("waitlist");
+    const email = document.getElementById("email");
+    const status = document.getElementById("status");
+    const button = form.querySelector("button");
+    const promise = status.textContent;
+
+    document.querySelectorAll("[data-join]").forEach((a) => a.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      document.getElementById("join").scrollIntoView();
+      (form.isConnected ? email : document.querySelector(".done")).focus({ preventScroll: true });
+    }));
+
+    const fail = (text) => {
+      status.textContent = text;
+      status.className = "note bad";
+      button.disabled = false;
+      button.textContent = "Join the waitlist";
+      button.focus();
+    };
+    // Problems with the address are shown under it, and go away as it is corrected.
+    const emailError = document.getElementById("email-error");
+    const clearEmail = () => { emailError.textContent = ""; email.removeAttribute("aria-invalid"); };
+    const badEmail = (text) => {
+      fail(promise);
+      status.className = "note";
+      emailError.textContent = text;
+      email.setAttribute("aria-invalid", "true");
+      email.focus();
+    };
+    email.addEventListener("input", clearEmail);
+
+    form.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      if (button.disabled) return;
+      clearEmail();
+      if (!email.value.trim()) return badEmail("Please enter your email.");
+      if (!email.checkValidity()) return badEmail("That address doesn't look right.");
+      button.disabled = true;
+      button.textContent = "One moment";
+      status.textContent = promise;
+      status.className = "note";
+      let res;
+      try {
+        res = await fetch(API, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ email: email.value, note: form.elements.note.value, site: form.elements.site.value, took: Date.now() - loaded }),
+        });
+      } catch {
+        return fail("Couldn't connect. Please try again.");
       }
+      if (res.status === 400) return badEmail("That address doesn't look right.");
+      if (res.status === 429) return fail("Too many tries. Please come back in an hour.");
+      if (!res.ok) return fail("It didn't work just now. Please try again.");
+      const done = document.createElement("p");
+      done.className = "done";
+      done.tabIndex = -1;
+      done.textContent = "You're on the list. I'll email you when Ledger is ready.";
+      form.replaceWith(done);
+      done.focus();
     });
-    if (TALLY_FORM_ID) { const s = document.createElement("script"); s.src = "https://tally.so/widgets/embed.js"; s.async = true; document.body.appendChild(s); }
+    })();
   </script>
 </body>
 </html>
